@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Los Tipos de Reproducción - Ciencias Naturales</title>
+
+<!-- Librerías para exportar PDF -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Nunito+Sans:wght@400;600;700&display=swap');
+
+  :root {
+    --naranja: #db6015;
+    --amarillo: #f7be00;
+    --azul: #244b5a;
+    --gris-claro: #f5f5f0;
+    --gris: #e8e4dc;
+    --texto: #1e2d33;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Nunito Sans', sans-serif;
+    background: var(--gris-claro);
+    color: var(--texto);
+    min-height: 100vh;
+    padding-bottom: 60px;
+  }
+
+  /* ===== CABECERA ===== */
+  .cabecera { background: var(--azul); padding: 0; position: relative; overflow: hidden; }
+  .cabecera-banda { background: var(--naranja); height: 8px; }
+  .cabecera-contenido {
+    display: flex; align-items: center; gap: 20px;
+    padding: 22px 32px; position: relative; z-index: 2;
+  }
+  .icono-cabecera { font-size: 52px; line-height: 1; flex-shrink: 0; }
+  .cabecera h1 { font-family: 'Nunito', sans-serif; font-weight: 900; font-size: 1.7rem; color: #fff; line-height: 1.2; }
+  .cabecera h1 span { color: var(--amarillo); }
+  .cabecera-sub { font-size: 0.88rem; color: rgba(255,255,255,0.75); margin-top: 4px; font-weight: 600; }
+  .cabecera-deco { position: absolute; right: -20px; bottom: -20px; width: 160px; height: 160px; border-radius: 50%; background: rgba(255,255,255,0.05); z-index: 1; }
+  .cabecera-deco2 { position: absolute; right: 60px; top: -30px; width: 100px; height: 100px; border-radius: 50%; background: rgba(247,190,0,0.12); z-index: 1; }
+
+  .contenedor { max-width: 1100px; margin: 0 auto; padding: 28px 20px; }
+
+  /* ===== CARD INSTRUCCIÓN ===== */
+  .instruccion-card {
+    background: #fff; border-radius: 16px; padding: 24px 28px;
+    margin-bottom: 18px; border-left: 6px solid var(--naranja);
+    box-shadow: 0 4px 20px rgba(36,75,90,0.10);
+  }
+  .instruccion-card h2 {
+    font-family: 'Nunito', sans-serif; font-weight: 800; font-size: 1.1rem;
+    color: var(--azul); margin-bottom: 10px; display: flex; align-items: center; gap: 8px;
+  }
+  .instruccion-card p { font-size: 0.97rem; line-height: 1.7; color: #3a4a52; }
+  .enlace-btn {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: var(--naranja); color: #fff; padding: 10px 22px;
+    border-radius: 30px; font-family: 'Nunito', sans-serif;
+    font-weight: 700; font-size: 0.92rem; text-decoration: none;
+    margin-top: 16px; transition: background 0.2s, transform 0.15s;
+    box-shadow: 0 3px 10px rgba(219,96,21,0.3);
+  }
+  .enlace-btn:hover { background: #c0521a; transform: translateY(-2px); }
+
+  /* ===== BANNER DE ENTREGA ===== */
+  .entrega-banner {
+    background: linear-gradient(135deg, var(--azul), #3a7490);
+    border-radius: 16px; padding: 22px 28px; margin-bottom: 18px;
+    color: #fff; box-shadow: 0 6px 24px rgba(36,75,90,0.25);
+    position: relative; overflow: hidden;
+  }
+  .entrega-banner::after {
+    content: '📤'; position: absolute; right: 22px; top: 50%;
+    transform: translateY(-50%); font-size: 3.8rem; opacity: 0.15;
+  }
+  .entrega-banner h2 {
+    font-family: 'Nunito', sans-serif; font-weight: 900; font-size: 1.05rem;
+    margin-bottom: 14px; display: flex; align-items: center; gap: 8px; color: var(--amarillo);
+  }
+  .entrega-pasos { list-style: none; display: flex; flex-direction: column; gap: 9px; }
+  .entrega-pasos li {
+    display: flex; align-items: flex-start; gap: 10px;
+    font-size: 0.93rem; line-height: 1.5; color: rgba(255,255,255,0.92);
+  }
+  .paso-num {
+    background: var(--amarillo); color: var(--azul);
+    font-family: 'Nunito', sans-serif; font-weight: 900; font-size: 0.78rem;
+    width: 22px; height: 22px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 1px;
+  }
+
+  /* ===== AVISO NO COPIAR ===== */
+  .aviso-no-copiar {
+    background: linear-gradient(135deg, #fff8e0, #fff3c8);
+    border: 2px dashed var(--amarillo); border-radius: 12px;
+    padding: 14px 20px; margin-bottom: 22px;
+    display: flex; align-items: center; gap: 12px;
+    font-size: 0.9rem; font-weight: 600; color: #6b4700;
+  }
+  .aviso-no-copiar .icon { font-size: 1.5rem; flex-shrink: 0; }
+
+  /* ===== PROGRESO ===== */
+  .progreso-container {
+    background: #fff; border-radius: 16px; padding: 18px 24px;
+    margin-bottom: 24px; box-shadow: 0 4px 16px rgba(36,75,90,0.08);
+    position: sticky; top: 0; z-index: 10;
+  }
+  .progreso-label { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+  .progreso-label span { font-family: 'Nunito', sans-serif; font-weight: 800; font-size: 0.92rem; color: var(--azul); }
+  .progreso-label .progreso-pct { font-size: 1.05rem; color: var(--naranja); }
+  .barra-progreso { height: 12px; background: var(--gris); border-radius: 20px; overflow: hidden; }
+  .barra-fill { height: 100%; background: linear-gradient(90deg, var(--azul), var(--naranja)); border-radius: 20px; width: 0%; transition: width 0.5s ease; }
+
+  /* ===== SECCIONES ===== */
+  .seccion-titulo { display: flex; align-items: center; gap: 14px; margin-bottom: 16px; }
+  .seccion-badge {
+    font-family: 'Nunito', sans-serif; font-weight: 900; font-size: 0.8rem;
+    color: #fff; padding: 6px 16px; border-radius: 20px;
+    letter-spacing: 0.06em; text-transform: uppercase; flex-shrink: 0;
+  }
+  .badge-asexual { background: var(--azul); }
+  .badge-sexual  { background: var(--naranja); }
+  .seccion-titulo h3 { font-family: 'Nunito', sans-serif; font-weight: 800; font-size: 1.15rem; color: var(--azul); }
+
+  /* ===== CARDS ===== */
+  .grid-tipos { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 20px; margin-bottom: 32px; }
+  .tipo-card { background: #fff; border-radius: 16px; overflow: hidden; box-shadow: 0 4px 18px rgba(36,75,90,0.09); transition: transform 0.2s, box-shadow 0.2s; position: relative; }
+  .tipo-card:hover { transform: translateY(-3px); box-shadow: 0 8px 28px rgba(36,75,90,0.15); }
+
+  .tipo-header { padding: 16px 20px 12px; display: flex; align-items: center; gap: 14px; }
+  .tipo-emoji { font-size: 2rem; width: 52px; height: 52px; border-radius: 14px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; background: rgba(255,255,255,0.3); }
+  .tipo-nombre { font-family: 'Nunito', sans-serif; font-weight: 900; font-size: 1rem; color: #fff; line-height: 1.2; }
+  .tipo-sub { font-size: 0.77rem; color: rgba(255,255,255,0.82); font-weight: 600; margin-top: 2px; }
+
+  .color-1 { background: linear-gradient(135deg, #244b5a, #3a7490); }
+  .color-2 { background: linear-gradient(135deg, #c0522a, #db6015); }
+  .color-3 { background: linear-gradient(135deg, #4a9e5c, #72c183); }
+  .color-4 { background: linear-gradient(135deg, #7b5ea7, #a07dce); }
+  .color-5 { background: linear-gradient(135deg, #c0822a, #e0a030); }
+  .color-6 { background: linear-gradient(135deg, #3a7490, #5baac4); }
+  .color-7 { background: linear-gradient(135deg, #b0403a, #d46060); }
+  .color-8 { background: linear-gradient(135deg, #4a7a5c, #6aac80); }
+
+  .tipo-body { padding: 16px 20px 20px; }
+  .campo-grupo { margin-bottom: 14px; }
+  .campo-grupo label { display: block; font-weight: 700; font-size: 0.82rem; color: var(--azul); margin-bottom: 5px; text-transform: uppercase; letter-spacing: 0.04em; }
+  .campo-grupo textarea {
+    width: 100%; min-height: 70px; border: 2px solid var(--gris); border-radius: 10px;
+    padding: 10px 12px; font-family: 'Nunito Sans', sans-serif; font-size: 0.9rem;
+    color: var(--texto); resize: vertical; transition: border-color 0.2s, box-shadow 0.2s;
+    background: var(--gris-claro); line-height: 1.5;
+    -webkit-user-select: text; user-select: text;
+  }
+  .campo-grupo textarea:focus { outline: none; border-color: var(--azul); box-shadow: 0 0 0 3px rgba(36,75,90,0.12); background: #fff; }
+  .campo-grupo textarea::placeholder { color: #aab5ba; font-style: italic; }
+
+  .completado-badge { position: absolute; top: 12px; right: 12px; background: #4a9e5c; color: #fff; width: 26px; height: 26px; border-radius: 50%; display: none; align-items: center; justify-content: center; font-size: 0.85rem; font-weight: 900; box-shadow: 0 2px 6px rgba(0,0,0,0.2); }
+  .tipo-card.completa .completado-badge { display: flex; }
+
+  /* ===== BOTONES ===== */
+  .botones-row { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; margin-top: 10px; margin-bottom: 28px; }
+  .btn-accion { display: inline-flex; align-items: center; gap: 8px; padding: 13px 28px; border: none; border-radius: 30px; font-family: 'Nunito', sans-serif; font-weight: 800; font-size: 0.95rem; cursor: pointer; transition: all 0.2s; box-shadow: 0 4px 14px rgba(0,0,0,0.12); }
+
+  .btn-guardar { background: var(--azul); color: #fff; }
+  .btn-guardar:hover { background: #1a3645; transform: translateY(-2px); }
+
+  .btn-pdf { background: var(--naranja); color: #fff; min-width: 230px; justify-content: center; }
+  .btn-pdf:hover { background: #c0521a; transform: translateY(-2px); }
+  .btn-pdf:disabled { background: #999; cursor: not-allowed; transform: none; box-shadow: none; }
+
+  .btn-limpiar { background: var(--gris); color: var(--azul); }
+  .btn-limpiar:hover { background: #d8d4cc; transform: translateY(-2px); }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .spinner { display: inline-block; width: 16px; height: 16px; border: 2px solid rgba(255,255,255,0.4); border-top-color: #fff; border-radius: 50%; animation: spin 0.7s linear infinite; }
+
+  /* ===== MODAL ===== */
+  .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.45); z-index: 100; display: none; align-items: center; justify-content: center; padding: 20px; }
+  .modal-overlay.activo { display: flex; }
+  .modal-box { background: #fff; border-radius: 24px; padding: 36px 32px; max-width: 460px; width: 100%; text-align: center; animation: popIn 0.35s cubic-bezier(0.34,1.56,0.64,1); }
+  @keyframes popIn { from { transform: scale(0.7); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+  .modal-emoji { font-size: 4rem; margin-bottom: 14px; }
+  .modal-box h2 { font-family: 'Nunito', sans-serif; font-weight: 900; font-size: 1.5rem; color: var(--azul); margin-bottom: 8px; }
+  .modal-box p { font-size: 0.95rem; color: #4a5a62; line-height: 1.6; }
+  .modal-pasos { text-align: left; margin: 16px 0 20px; background: var(--gris-claro); border-radius: 12px; padding: 16px 18px; font-size: 0.92rem; color: var(--azul); line-height: 1.9; }
+  .modal-pasos strong { color: var(--naranja); }
+  .modal-btns { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+  .btn-cerrar-modal { background: var(--azul); color: #fff; border: none; padding: 12px 26px; border-radius: 30px; font-family: 'Nunito', sans-serif; font-weight: 800; font-size: 0.92rem; cursor: pointer; transition: background 0.2s; }
+  .btn-cerrar-modal:hover { background: #1a3645; }
+  .btn-modal-pdf { background: var(--naranja); color: #fff; border: none; padding: 12px 26px; border-radius: 30px; font-family: 'Nunito', sans-serif; font-weight: 800; font-size: 0.92rem; cursor: pointer; transition: background 0.2s; }
+  .btn-modal-pdf:hover { background: #c0521a; }
+
+  /* ===== TOAST ===== */
+  .toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(80px); background: #244b5a; color: #fff; padding: 12px 24px; border-radius: 30px; font-weight: 700; font-size: 0.9rem; transition: transform 0.3s; z-index: 200; display: flex; align-items: center; gap: 8px; max-width: 90vw; text-align: center; }
+  .toast.visible { transform: translateX(-50%) translateY(0); }
+
+  .footer-info { text-align: center; margin-top: 10px; font-size: 0.82rem; color: #8a9aa2; font-weight: 600; }
+
+  /* ===== ZONA OCULTA PDF ===== */
+  #zona-pdf {
+    position: fixed; top: -99999px; left: -99999px; z-index: -1;
+    background: #f5f5f0; width: 1100px;
+    font-family: 'Nunito Sans', sans-serif; color: #1e2d33;
+  }
+  #zona-pdf .pdf-cabecera { background: #244b5a; }
+  #zona-pdf .pdf-banda { background: #db6015; height: 8px; }
+  #zona-pdf .pdf-cabecera-inner { display: flex; align-items: center; gap: 16px; padding: 20px 28px; }
+  #zona-pdf .pdf-cabecera-inner h1 { font-family: 'Nunito', sans-serif; font-weight: 900; font-size: 1.45rem; color: #fff; line-height: 1.25; }
+  #zona-pdf .pdf-cabecera-inner h1 span { color: #f7be00; }
+  #zona-pdf .pdf-sub { font-size: 0.8rem; color: rgba(255,255,255,0.72); font-weight: 600; margin-top: 4px; }
+  #zona-pdf .pdf-cuerpo { padding: 22px 28px 30px; }
+  #zona-pdf .pdf-nombre-box { background: #fff; border-radius: 12px; padding: 12px 18px; margin-bottom: 20px; border-left: 5px solid #db6015; font-weight: 700; font-size: 0.9rem; color: #244b5a; }
+  #zona-pdf .pdf-sec-label { font-family: 'Nunito', sans-serif; font-weight: 900; font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.06em; color: #fff; padding: 6px 18px; border-radius: 20px; display: inline-block; margin-bottom: 14px; }
+  #zona-pdf .pdf-sec-asexual { background: #244b5a; }
+  #zona-pdf .pdf-sec-sexual  { background: #db6015; }
+  #zona-pdf .pdf-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 22px; }
+  #zona-pdf .pdf-card { background: #fff; border-radius: 14px; overflow: hidden; box-shadow: 0 2px 10px rgba(36,75,90,0.1); }
+  #zona-pdf .pdf-card-header { display: flex; align-items: center; gap: 12px; padding: 13px 16px; }
+  #zona-pdf .pdf-emoji { font-size: 1.7rem; width: 42px; height: 42px; border-radius: 10px; display: flex; align-items: center; justify-content: center; background: rgba(255,255,255,0.25); flex-shrink: 0; }
+  #zona-pdf .pdf-nombre { font-family: 'Nunito', sans-serif; font-weight: 900; font-size: 0.92rem; color: #fff; }
+  #zona-pdf .pdf-sub-tipo { font-size: 0.7rem; color: rgba(255,255,255,0.82); font-weight: 600; margin-top: 2px; }
+  #zona-pdf .pdf-card-body { padding: 13px 16px 15px; }
+  #zona-pdf .pdf-campo { margin-bottom: 11px; }
+  #zona-pdf .pdf-campo .pdf-label { font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: #244b5a; margin-bottom: 4px; }
+  #zona-pdf .pdf-respuesta { background: #f5f5f0; border: 1.5px solid #e8e4dc; border-radius: 8px; padding: 9px 12px; font-size: 0.88rem; line-height: 1.6; color: #1e2d33; min-height: 52px; white-space: pre-wrap; word-break: break-word; }
+  #zona-pdf .pdf-respuesta.vacia { color: #aab5ba; font-style: italic; }
+  #zona-pdf .pdf-footer { text-align: center; font-size: 0.72rem; color: #8a9aa2; font-weight: 600; border-top: 1.5px solid #e8e4dc; padding-top: 14px; margin-top: 4px; }
+
+  @media (max-width: 600px) {
+    .cabecera-contenido { padding: 18px 16px; }
+    .cabecera h1 { font-size: 1.3rem; }
+    .contenedor { padding: 16px 12px; }
+    .instruccion-card { padding: 18px 16px; }
+    .grid-tipos { grid-template-columns: 1fr; }
+    .entrega-banner { padding: 18px 20px; }
+    .entrega-banner::after { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<!-- CABECERA -->
+<div class="cabecera">
+  <div class="cabecera-banda"></div>
+  <div class="cabecera-contenido">
+    <div class="icono-cabecera">🌱</div>
+    <div>
+      <h1>Los <span>Tipos de Reproducción</span><br>y sus Características</h1>
+      <div class="cabecera-sub">Ciencias Naturales · 4.° Grado · Colegio Escolaris</div>
+    </div>
+  </div>
+  <div class="cabecera-deco"></div>
+  <div class="cabecera-deco2"></div>
+</div>
+
+<div class="contenedor">
+
+  <!-- INSTRUCCIONES -->
+  <div class="instruccion-card">
+    <h2>📋 ¿Qué debes hacer?</h2>
+    <p>Primero lee el artículo del enlace de abajo. Luego busca información adicional y completa el cuadro escribiendo <strong>con tus propias palabras</strong> las características de cada tipo de reproducción. Incluye qué organismos la realizan y un ejemplo.</p>
+    <a class="enlace-btn" href="https://psicologiaymente.com/cultura/tipos-reproduccion" target="_blank" rel="noopener">📖 Leer el artículo aquí</a>
+  </div>
+
+  <!-- BANNER DE ENTREGA -->
+  <div class="entrega-banner">
+    <h2>📤 ¿Cómo entregar tu actividad?</h2>
+    <ul class="entrega-pasos">
+      <li><span class="paso-num">1</span><span>Completa <strong style="color:#f7be00">todos los campos</strong> de los 8 tipos de reproducción escribiendo con tus propias palabras.</span></li>
+      <li><span class="paso-num">2</span><span>Haz clic en el botón <strong style="color:#f7be00">⬇ Descargar PDF</strong> — se guardará en tu carpeta de Descargas.</span></li>
+      <li><span class="paso-num">3</span><span>Ve a Canvas y <strong style="color:#f7be00">sube el archivo PDF</strong> en la tarea correspondiente. ¡Ese es tu comprobante de entrega!</span></li>
+    </ul>
+  </div>
+
+  <!-- AVISO NO COPIAR -->
+  <div class="aviso-no-copiar">
+    <span class="icon">✍️</span>
+    <span>Escribe <strong>con tus propias palabras</strong>. No se permite pegar texto copiado. Demuestra lo que comprendiste.</span>
+  </div>
+
+  <!-- BARRA DE PROGRESO -->
+  <div class="progreso-container">
+    <div class="progreso-label">
+      <span>📊 Tu progreso</span>
+      <span class="progreso-pct" id="pctTexto">0 / 8 tipos completados</span>
+    </div>
+    <div class="barra-progreso"><div class="barra-fill" id="barraFill"></div></div>
+  </div>
+
+  <!-- SECCIÓN ASEXUAL -->
+  <div class="seccion-titulo">
+    <div class="seccion-badge badge-asexual">🔬 Reproducción Asexual</div>
+    <h3>Un solo progenitor</h3>
+  </div>
+  <div class="grid-tipos">
+    <div class="tipo-card" id="card-0">
+      <div class="completado-badge">✓</div>
+      <div class="tipo-header color-1"><div class="tipo-emoji">🦠</div><div><div class="tipo-nombre">Fisión Binaria</div><div class="tipo-sub">División en dos células iguales</div></div></div>
+      <div class="tipo-body">
+        <div class="campo-grupo"><label>¿Cómo ocurre?</label><textarea data-card="0" data-campo="como" placeholder="Describe el proceso con tus palabras..."></textarea></div>
+        <div class="campo-grupo"><label>¿Qué organismos la realizan? Ejemplo</label><textarea data-card="0" data-campo="ejemplo" placeholder="Escribe al menos un ejemplo..."></textarea></div>
+      </div>
+    </div>
+    <div class="tipo-card" id="card-1">
+      <div class="completado-badge">✓</div>
+      <div class="tipo-header color-2"><div class="tipo-emoji">🌿</div><div><div class="tipo-nombre">Gemación</div><div class="tipo-sub">Brote que se independiza</div></div></div>
+      <div class="tipo-body">
+        <div class="campo-grupo"><label>¿Cómo ocurre?</label><textarea data-card="1" data-campo="como" placeholder="Describe el proceso con tus palabras..."></textarea></div>
+        <div class="campo-grupo"><label>¿Qué organismos la realizan? Ejemplo</label><textarea data-card="1" data-campo="ejemplo" placeholder="Escribe al menos un ejemplo..."></textarea></div>
+      </div>
+    </div>
+    <div class="tipo-card" id="card-2">
+      <div class="completado-badge">✓</div>
+      <div class="tipo-header color-3"><div class="tipo-emoji">🍄</div><div><div class="tipo-nombre">Esporulación</div><div class="tipo-sub">Formación de esporas</div></div></div>
+      <div class="tipo-body">
+        <div class="campo-grupo"><label>¿Cómo ocurre?</label><textarea data-card="2" data-campo="como" placeholder="Describe el proceso con tus palabras..."></textarea></div>
+        <div class="campo-grupo"><label>¿Qué organismos la realizan? Ejemplo</label><textarea data-card="2" data-campo="ejemplo" placeholder="Escribe al menos un ejemplo..."></textarea></div>
+      </div>
+    </div>
+    <div class="tipo-card" id="card-3">
+      <div class="completado-badge">✓</div>
+      <div class="tipo-header color-4"><div class="tipo-emoji">⭐</div><div><div class="tipo-nombre">Fragmentación</div><div class="tipo-sub">Un fragmento genera nuevo ser</div></div></div>
+      <div class="tipo-body">
+        <div class="campo-grupo"><label>¿Cómo ocurre?</label><textarea data-card="3" data-campo="como" placeholder="Describe el proceso con tus palabras..."></textarea></div>
+        <div class="campo-grupo"><label>¿Qué organismos la realizan? Ejemplo</label><textarea data-card="3" data-campo="ejemplo" placeholder="Escribe al menos un ejemplo..."></textarea></div>
+      </div>
+    </div>
+    <div class="tipo-card" id="card-4">
+      <div class="completado-badge">✓</div>
+      <div class="tipo-header color-5"><div class="tipo-emoji">🐝</div><div><div class="tipo-nombre">Partenogénesis</div><div class="tipo-sub">Óvulo no fecundado se desarrolla</div></div></div>
+      <div class="tipo-body">
+        <div class="campo-grupo"><label>¿Cómo ocurre?</label><textarea data-card="4" data-campo="como" placeholder="Describe el proceso con tus palabras..."></textarea></div>
+        <div class="campo-grupo"><label>¿Qué organismos la realizan? Ejemplo</label><textarea data-card="4" data-campo="ejemplo" placeholder="Escribe al menos un ejemplo..."></textarea></div>
+      </div>
+    </div>
+    <div class="tipo-card" id="card-5">
+      <div class="completado-badge">✓</div>
+      <div class="tipo-header color-6"><div class="tipo-emoji">🥔</div><div><div class="tipo-nombre">Multiplicación Vegetativa</div><div class="tipo-sub">Partes de la planta generan nuevos seres</div></div></div>
+      <div class="tipo-body">
+        <div class="campo-grupo"><label>¿Cómo ocurre?</label><textarea data-card="5" data-campo="como" placeholder="Describe el proceso con tus palabras..."></textarea></div>
+        <div class="campo-grupo"><label>¿Qué organismos la realizan? Ejemplo</label><textarea data-card="5" data-campo="ejemplo" placeholder="Escribe al menos un ejemplo..."></textarea></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SECCIÓN SEXUAL -->
+  <div class="seccion-titulo">
+    <div class="seccion-badge badge-sexual">❤️ Reproducción Sexual</div>
+    <h3>Dos progenitores · Variedad genética</h3>
+  </div>
+  <div class="grid-tipos">
+    <div class="tipo-card" id="card-6">
+      <div class="completado-badge">✓</div>
+      <div class="tipo-header color-7"><div class="tipo-emoji">🔵</div><div><div class="tipo-nombre">Isogamia</div><div class="tipo-sub">Gametos iguales entre sí</div></div></div>
+      <div class="tipo-body">
+        <div class="campo-grupo"><label>¿Cómo ocurre?</label><textarea data-card="6" data-campo="como" placeholder="Describe el proceso con tus palabras..."></textarea></div>
+        <div class="campo-grupo"><label>¿Qué organismos la realizan? Ejemplo</label><textarea data-card="6" data-campo="ejemplo" placeholder="Escribe al menos un ejemplo..."></textarea></div>
+      </div>
+    </div>
+    <div class="tipo-card" id="card-7">
+      <div class="completado-badge">✓</div>
+      <div class="tipo-header color-8"><div class="tipo-emoji">🥚</div><div><div class="tipo-nombre">Anisogamia (Oogamia)</div><div class="tipo-sub">Gametos distintos: óvulo y esperma</div></div></div>
+      <div class="tipo-body">
+        <div class="campo-grupo"><label>¿Cómo ocurre?</label><textarea data-card="7" data-campo="como" placeholder="Describe el proceso con tus palabras..."></textarea></div>
+        <div class="campo-grupo"><label>¿Qué organismos la realizan? Ejemplo</label><textarea data-card="7" data-campo="ejemplo" placeholder="Escribe al menos un ejemplo..."></textarea></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- BOTONES -->
+  <div class="botones-row">
+    <button class="btn-accion btn-guardar" onclick="guardarRespuestas()">💾 Guardar respuestas</button>
+    <button class="btn-accion btn-pdf" id="btnPdf" onclick="descargarPDF()">⬇ Descargar PDF para entregar</button>
+    <button class="btn-accion btn-limpiar" onclick="confirmarLimpiar()">🗑️ Borrar todo</button>
+  </div>
+
+  <div class="footer-info">Colegio Escolaris · Biología 5.° Bachillerato · Actividad de lectura y análisis</div>
+
+</div><!-- /contenedor -->
+
+<!-- ZONA OCULTA PARA CAPTURA PDF -->
+<div id="zona-pdf"></div>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modalFelicita">
+  <div class="modal-box">
+    <div class="modal-emoji">🎉</div>
+    <h2>¡Completaste los 8 tipos!</h2>
+    <p>Ahora sigue estos pasos para entregar tu trabajo:</p>
+    <div class="modal-pasos">
+      <strong>Paso 1 —</strong> Haz clic en "Descargar PDF".<br>
+      <strong>Paso 2 —</strong> El archivo se guardará en tu carpeta de Descargas.<br>
+      <strong>Paso 3 —</strong> Ve a Canvas y sube ese PDF en la tarea. ¡Listo!
+    </div>
+    <div class="modal-btns">
+      <button class="btn-modal-pdf" onclick="cerrarModal(); descargarPDF();">⬇ Descargar PDF ahora</button>
+      <button class="btn-cerrar-modal" onclick="cerrarModal()">Cerrar</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"><span id="toastMsg"></span></div>
+
+<script>
+// ================================================================
+// DATOS DE TARJETAS
+// ================================================================
+var TARJETAS = [
+  { emoji:'🦠', nombre:'Fisión Binaria',            sub:'División en dos células iguales',           c1:'#244b5a', c2:'#3a7490' },
+  { emoji:'🌿', nombre:'Gemación',                  sub:'Brote que se independiza',                  c1:'#c0522a', c2:'#db6015' },
+  { emoji:'🍄', nombre:'Esporulación',              sub:'Formación de esporas',                       c1:'#4a9e5c', c2:'#72c183' },
+  { emoji:'⭐', nombre:'Fragmentación',             sub:'Un fragmento genera nuevo ser',              c1:'#7b5ea7', c2:'#a07dce' },
+  { emoji:'🐝', nombre:'Partenogénesis',            sub:'Óvulo no fecundado se desarrolla',           c1:'#c0822a', c2:'#e0a030' },
+  { emoji:'🥔', nombre:'Multiplicación Vegetativa', sub:'Partes de la planta generan nuevos seres',   c1:'#3a7490', c2:'#5baac4' },
+  { emoji:'🔵', nombre:'Isogamia',                  sub:'Gametos iguales entre sí',                  c1:'#b0403a', c2:'#d46060' },
+  { emoji:'🥚', nombre:'Anisogamia (Oogamia)',      sub:'Gametos distintos: óvulo y esperma',         c1:'#4a7a5c', c2:'#6aac80' }
+];
+
+// ================================================================
+// INIT
+// ================================================================
+document.addEventListener('DOMContentLoaded', function () {
+  document.querySelectorAll('textarea').forEach(function (ta) {
+    ta.addEventListener('paste', function (e) { e.preventDefault(); mostrarToast('⚠️ No se permite pegar texto. Escribe con tus propias palabras.'); });
+    ta.addEventListener('copy',  function (e) { e.preventDefault(); mostrarToast('📝 Escribe tus propias ideas sin copiar.'); });
+    ta.addEventListener('cut',   function (e) { e.preventDefault(); });
+    ta.addEventListener('drop',  function (e) { e.preventDefault(); mostrarToast('⚠️ No se permite arrastrar texto. Escribe directamente.'); });
+    ta.addEventListener('keydown', function (e) {
+      if ((e.ctrlKey || e.metaKey) && ['v','c','x'].includes(e.key.toLowerCase())) {
+        e.preventDefault();
+        if (e.key.toLowerCase() === 'v') mostrarToast('⚠️ No se permite pegar. ¡Escribe con tus palabras!');
+      }
+    });
+    ta.addEventListener('input', function () { actualizarProgreso(); autoGuardar(); });
+  });
+  cargarGuardado();
+  actualizarProgreso();
+});
+
+// ================================================================
+// PROGRESO
+// ================================================================
+function actualizarProgreso() {
+  var completadas = 0;
+  for (var i = 0; i < 8; i++) {
+    var como    = document.querySelector('[data-card="'+i+'"][data-campo="como"]');
+    var ejemplo = document.querySelector('[data-card="'+i+'"][data-campo="ejemplo"]');
+    var card    = document.getElementById('card-'+i);
+    if (como && ejemplo) {
+      var ok = como.value.trim().length > 15 && ejemplo.value.trim().length > 5;
+      ok ? (completadas++, card.classList.add('completa')) : card.classList.remove('completa');
+    }
+  }
+  document.getElementById('barraFill').style.width = Math.round(completadas/8*100) + '%';
+  document.getElementById('pctTexto').textContent  = completadas + ' / 8 tipos completados';
+}
+
+// ================================================================
+// GUARDAR / CARGAR
+// ================================================================
+function recolectarDatos() {
+  var d = {};
+  for (var i = 0; i < 8; i++) {
+    var c = document.querySelector('[data-card="'+i+'"][data-campo="como"]');
+    var e = document.querySelector('[data-card="'+i+'"][data-campo="ejemplo"]');
+    if (c && e) d[i] = { como: c.value, ejemplo: e.value };
+  }
+  return d;
+}
+function autoGuardar() {
+  try { localStorage.setItem('tipos_repro_v2', JSON.stringify(recolectarDatos())); } catch(err){}
+}
+function cargarGuardado() {
+  try {
+    var raw = localStorage.getItem('tipos_repro_v2');
+    if (!raw) return;
+    var datos = JSON.parse(raw);
+    for (var i = 0; i < 8; i++) {
+      if (!datos[i]) continue;
+      var c = document.querySelector('[data-card="'+i+'"][data-campo="como"]');
+      var e = document.querySelector('[data-card="'+i+'"][data-campo="ejemplo"]');
+      if (c) c.value = datos[i].como    || '';
+      if (e) e.value = datos[i].ejemplo || '';
+    }
+  } catch(err){}
+}
+function guardarRespuestas() {
+  var datos = recolectarDatos();
+  autoGuardar();
+  var ok = 0;
+  for (var i = 0; i < 8; i++) {
+    if (datos[i] && datos[i].como.trim().length > 15 && datos[i].ejemplo.trim().length > 5) ok++;
+  }
+  if (ok === 8) {
+    document.getElementById('modalFelicita').classList.add('activo');
+  } else {
+    mostrarToast('💾 Guardado. Te faltan ' + (8-ok) + ' tipos por completar.');
+  }
+}
+function confirmarLimpiar() {
+  if (confirm('¿Seguro que quieres borrar todas tus respuestas? Esta acción no se puede deshacer.')) {
+    document.querySelectorAll('textarea').forEach(function(ta){ ta.value=''; });
+    try { localStorage.removeItem('tipos_repro_v2'); } catch(err){}
+    actualizarProgreso();
+    mostrarToast('🗑️ Todo borrado. ¡Puedes empezar de nuevo!');
+  }
+}
+
+// ================================================================
+// MODAL
+// ================================================================
+function cerrarModal() { document.getElementById('modalFelicita').classList.remove('activo'); }
+
+// ================================================================
+// TOAST
+// ================================================================
+var toastT;
+function mostrarToast(msg) {
+  clearTimeout(toastT);
+  var t = document.getElementById('toast');
+  document.getElementById('toastMsg').textContent = msg;
+  t.classList.add('visible');
+  toastT = setTimeout(function(){ t.classList.remove('visible'); }, 3500);
+}
+
+// ================================================================
+// ESCAPE HTML
+// ================================================================
+function esc(s) {
+  return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\n/g,'<br>');
+}
+
+// ================================================================
+// GENERAR Y DESCARGAR PDF
+// ================================================================
+function descargarPDF() {
+  var btn = document.getElementById('btnPdf');
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner"></span>&nbsp; Generando PDF...';
+  mostrarToast('📄 Preparando tu PDF, espera un momento...');
+
+  var datos = recolectarDatos();
+  var fecha = new Date().toLocaleDateString('es-ES', { day:'2-digit', month:'long', year:'numeric' });
+
+  // Construir tarjeta HTML
+  function cardHTML(i) {
+    var t = TARJETAS[i];
+    var d = datos[i] || {};
+    var comoTxt = (d.como||'').trim() || '(sin respuesta)';
+    var ejTxt   = (d.ejemplo||'').trim() || '(sin respuesta)';
+    var comoV   = (d.como||'').trim() ? '' : ' vacia';
+    var ejV     = (d.ejemplo||'').trim() ? '' : ' vacia';
+    return '<div class="pdf-card">' +
+      '<div class="pdf-card-header" style="background:linear-gradient(135deg,'+t.c1+','+t.c2+')">' +
+        '<div class="pdf-emoji">'+t.emoji+'</div>' +
+        '<div><div class="pdf-nombre">'+t.nombre+'</div><div class="pdf-sub-tipo">'+t.sub+'</div></div>' +
+      '</div>' +
+      '<div class="pdf-card-body">' +
+        '<div class="pdf-campo"><div class="pdf-label">¿Cómo ocurre?</div><div class="pdf-respuesta'+comoV+'">'+esc(comoTxt)+'</div></div>' +
+        '<div class="pdf-campo"><div class="pdf-label">¿Qué organismos la realizan? Ejemplo</div><div class="pdf-respuesta'+ejV+'">'+esc(ejTxt)+'</div></div>' +
+      '</div></div>';
+  }
+
+  var asex = ''; for (var a=0;a<6;a++) asex += cardHTML(a);
+  var sex  = ''; for (var s=6;s<8;s++) sex  += cardHTML(s);
+
+  var html =
+    '<div class="pdf-cabecera"><div class="pdf-banda"></div>' +
+    '<div class="pdf-cabecera-inner"><div style="font-size:2.8rem;line-height:1">🌱</div>' +
+    '<div><h1>Los <span>Tipos de Reproducción</span> y sus Características</h1><div class="pdf-sub">Ciencias Naturales · 4.° Grado · Colegio Escolaris</div></div></div></div>' +
+
+    '<div class="pdf-cuerpo">' +
+    '<div class="pdf-nombre-box">📅 Fecha de entrega: '+fecha+'</div>' +
+
+    '<div class="pdf-sec-label pdf-sec-asexual">🔬 Reproducción Asexual — Un solo progenitor</div>' +
+    '<div class="pdf-grid">'+asex+'</div>' +
+
+    '<div class="pdf-sec-label pdf-sec-sexual">❤️ Reproducción Sexual — Dos progenitores</div>' +
+    '<div class="pdf-grid">'+sex+'</div>' +
+
+    '<div class="pdf-footer">Colegio Escolaris · Biología 5.° Bachillerato · Actividad de lectura y análisis</div>' +
+    '</div>';
+
+  var zona = document.getElementById('zona-pdf');
+  zona.innerHTML = html;
+
+  setTimeout(function() {
+    html2canvas(zona, {
+      scale: 2.2,
+      useCORS: true,
+      backgroundColor: '#f5f5f0',
+      logging: false,
+      width: 1100,
+      scrollX: 0,
+      scrollY: 0,
+      windowWidth: 1100
+    }).then(function(canvas) {
+
+      var imgW  = canvas.width;
+      var imgH  = canvas.height;
+      var pdfW  = 595.28;
+      var pdfH  = 841.89;
+      var ratio = pdfW / imgW;
+      var pageH = Math.floor(pdfH / ratio); // alto en px del canvas que cabe en 1 pág
+
+      var { jsPDF } = window.jspdf;
+      var pdf = new jsPDF({ orientation:'portrait', unit:'pt', format:'a4' });
+
+      var yOffset = 0;
+      var page    = 0;
+
+      while (yOffset < imgH) {
+        if (page > 0) pdf.addPage();
+
+        var sliceH = Math.min(pageH, imgH - yOffset);
+
+        // Crear canvas de la franja
+        var tmp    = document.createElement('canvas');
+        tmp.width  = imgW;
+        tmp.height = sliceH;
+        tmp.getContext('2d').drawImage(canvas, 0, yOffset, imgW, sliceH, 0, 0, imgW, sliceH);
+
+        pdf.addImage(tmp.toDataURL('image/jpeg', 0.92), 'JPEG', 0, 0, pdfW, sliceH * ratio);
+
+        yOffset += sliceH;
+        page++;
+      }
+
+      var ts = new Date();
+      var nombre = 'reproduccion_' +
+        ts.getFullYear() +
+        String(ts.getMonth()+1).padStart(2,'0') +
+        String(ts.getDate()).padStart(2,'0') + '_' +
+        String(ts.getHours()).padStart(2,'0') +
+        String(ts.getMinutes()).padStart(2,'0') + '.pdf';
+
+      pdf.save(nombre);
+
+      zona.innerHTML = '';
+      btn.disabled = false;
+      btn.innerHTML = '⬇ Descargar PDF para entregar';
+      mostrarToast('✅ ¡PDF descargado! Encuéntralo en tu carpeta Descargas y súbelo a Canvas.');
+
+    }).catch(function(err) {
+      console.error(err);
+      zona.innerHTML = '';
+      btn.disabled = false;
+      btn.innerHTML = '⬇ Descargar PDF para entregar';
+      mostrarToast('❌ Error al generar el PDF. Vuelve a intentarlo.');
+    });
+  }, 300);
+}
+</script>
+</body>
+</html>
